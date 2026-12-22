@@ -30,3 +30,8 @@ management:
 logging:
   level:
     root: INFO
+security:
+  jwt:
+    # 部署环境必须通过环境变量 JWT_SECRET 提供不少于 32 字节的密钥；留空时启动会生成临时随机密钥。
+    secret: ${JWT_SECRET:}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:1800}

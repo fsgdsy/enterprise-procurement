@@ -25,6 +25,8 @@ Java 17、Maven 3.9、Spring Boot 4.0.0、Spring Cloud 2025.1.0、Spring Cloud A
 
 安装 Java 17、Maven 3.9 和 Docker Compose。准备 MySQL、RabbitMQ 和 Nacos 服务发现环境。默认数据库为 procurement_request、procurement_supplier、procurement_purchase、procurement_finance。各服务的 application.yml 提供本地连接默认值，可通过环境变量覆盖。
 
+真实本地连接信息放在各服务的 `application-local.yml` 中：将同目录的 `application-local.yml.example` 复制为 `application-local.yml` 并填写。启动时激活 `local` profile（设置环境变量 `SPRING_PROFILES_ACTIVE=local` 或追加 `--spring.profiles.active=local`）。`application-local.yml` 已被 `.gitignore` 忽略，不要提交。
+
 ## 基础设施启动
 
 在包含你维护的 Compose 文件的目录执行

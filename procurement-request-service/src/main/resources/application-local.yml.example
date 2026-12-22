@@ -1,0 +1,15 @@
+# 复制为 application-local.yml 后填入本地真实连接信息；application-local.yml 已被 .gitignore 忽略。
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3307/procurement_request?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    username: your-local-username
+    password: your-local-password
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: your-local-username
+    password: your-local-password
+security:
+  jwt:
+    # 不少于 32 字节的随机字符串，可用 openssl rand -base64 32 生成
+    secret: replace-with-at-least-32-bytes-random-secret
