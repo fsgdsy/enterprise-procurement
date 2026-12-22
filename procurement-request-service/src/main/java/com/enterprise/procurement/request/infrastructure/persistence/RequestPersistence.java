@@ -32,6 +32,11 @@ public class RequestPersistence {
         this.numbers = numbers;
     }
 
+    @Transactional(readOnly = true)
+    public Long findApplicantId(Long id) {
+        return requireHeader(id).getApplicantId();
+    }
+
     @Transactional
     public Long create(PurchaseRequestDO header, PurchaseRequest draft) {
         if (draft.status() != PurchaseRequestStatus.DRAFT) {

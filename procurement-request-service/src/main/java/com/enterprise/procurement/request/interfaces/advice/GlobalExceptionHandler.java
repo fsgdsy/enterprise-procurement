@@ -1,6 +1,7 @@
 package com.enterprise.procurement.request.interfaces.advice;
 
 import com.enterprise.procurement.request.application.identity.UnauthenticatedException;
+import com.enterprise.procurement.request.application.service.RequestNotOwnedException;
 import com.enterprise.procurement.request.interfaces.response.ApiResponse;
 import com.enterprise.procurement.request.infrastructure.persistence.RequestNotFoundException;
 import com.enterprise.procurement.request.infrastructure.persistence.RequestWriteConflictException;
@@ -24,6 +25,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> unauthenticated(UnauthenticatedException exception) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
             .body(ApiResponse.error("UNAUTHENTICATED", exception.getMessage()));
+    }
+
+    @ExceptionHandler(RequestNotOwnedException.class)
+    public ResponseEntity<ApiResponse<Void>> forbidden(RequestNotOwnedException exception) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+            .body(ApiResponse.error("FORBIDDEN", exception.getMessage()));
     }
 
     @ExceptionHandler(RequestNotFoundException.class)
