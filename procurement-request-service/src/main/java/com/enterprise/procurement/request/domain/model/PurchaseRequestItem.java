@@ -1,5 +1,29 @@
 package com.enterprise.procurement.request.domain.model;
 
-/** PurchaseRequestItem 领域对象，具体字段与行为待业务设计。 */
-public class PurchaseRequestItem {
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+public record PurchaseRequestItem(String itemName, String specification, BigDecimal quantity, String unit) {
+    public PurchaseRequestItem {
+        if (itemName == null || itemName.isBlank() || itemName.length() > 128) {
+            throw new IllegalArgumentException("物品名称不能为空且不能超过128个字符");
+        }
+        if (specification != null && specification.length() > 255) {
+            throw new IllegalArgumentException("规格不能超过255个字符");
+        }
+        if (unit == null || unit.isBlank() || unit.length() > 32) {
+            throw new IllegalArgumentException("计量单位不能为空且不能超过32个字符");
+        }
+        if (quantity == null || quantity.signum() <= 0 || quantity.stripTrailingZeros().scale() > 3) {
+            throw new IllegalArgumentException("数量必须大于0且小数位不超过3位");
+        }
+        try {
+            quantity = quantity.setScale(3, RoundingMode.UNNECESSARY);
+        } catch (ArithmeticException exception) {
+            throw new IllegalArgumentException("数量精度不合法", exception);
+        }
+        if (quantity.precision() > 18) {
+            throw new IllegalArgumentException("数量超出 DECIMAL(18,3) 范围");
+        }
+    }
 }

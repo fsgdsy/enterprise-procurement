@@ -1,4 +1,4 @@
-package com.enterprise.procurement.finance.infrastructure.config;
+package com.enterprise.procurement.finance.interfaces.advice;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
