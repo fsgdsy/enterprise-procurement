@@ -59,4 +59,12 @@ public interface PurchaseRequestMapper extends BaseMapper<PurchaseRequestDO> {
     int updateStatus(@Param("id") Long id, @Param("version") Integer version,
                      @Param("expectedStatus") String expectedStatus,
                      @Param("targetStatus") String targetStatus, @Param("now") LocalDateTime now);
+
+    // 采购服务要求补充时只允许已通过或已处于待补充的申请进入待补充状态，
+    // 对应领域规则 PurchaseRequestStatus.acceptsSupplement()，这里的条件用于数据库层并发兜底。
+    @Update("""
+        UPDATE purchase_request SET status = 'SUPPLEMENT_REQUIRED', updated_at = #{now}, version = version + 1
+        WHERE id = #{id} AND status IN ('APPROVED', 'SUPPLEMENT_REQUIRED')
+        """)
+    int markSupplementRequired(@Param("id") Long id, @Param("now") LocalDateTime now);
 }

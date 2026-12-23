@@ -113,6 +113,13 @@ public class RequestPersistence {
         }
     }
 
+    @Transactional
+    public void markSupplementRequired(Long id, LocalDateTime now) {
+        if (requests.markSupplementRequired(id, now) != 1) {
+            throw new RequestWriteConflictException();
+        }
+    }
+
     private PurchaseRequestDO requireHeader(Long id) {
         PurchaseRequestDO header = requests.selectById(id);
         if (header == null) {

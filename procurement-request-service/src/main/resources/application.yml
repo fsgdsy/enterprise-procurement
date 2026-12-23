@@ -35,3 +35,21 @@ security:
     # 部署环境必须通过环境变量 JWT_SECRET 提供不少于 32 字节的密钥；留空时启动会生成临时随机密钥。
     secret: ${JWT_SECRET:}
     expiration-seconds: ${JWT_EXPIRATION_SECONDS:1800}
+messaging:
+  exchange: ${MESSAGING_EXCHANGE:procurement.events}
+  approved-routing-key: ${MESSAGING_APPROVED_ROUTING_KEY:purchase.request.approved}
+  supplement-required:
+    queue: ${MESSAGING_SUPPLEMENT_QUEUE:procurement.request.supplement-required}
+    routing-key: ${MESSAGING_SUPPLEMENT_ROUTING_KEY:purchase.supplement.required}
+    dead-letter-exchange: ${MESSAGING_DEAD_LETTER_EXCHANGE:procurement.events.dlx}
+    dead-letter-queue: ${MESSAGING_SUPPLEMENT_DEAD_LETTER_QUEUE:procurement.request.supplement-required.dlq}
+    dead-letter-routing-key: ${MESSAGING_SUPPLEMENT_DEAD_LETTER_ROUTING_KEY:purchase.supplement.required.dlq}
+    listener-auto-startup: ${MESSAGING_SUPPLEMENT_LISTENER_ENABLED:true}
+outbox:
+  sender:
+    enabled: ${OUTBOX_SENDER_ENABLED:true}
+    batch-size: 20
+    max-attempts: 5
+    initial-backoff-seconds: 30
+    max-backoff-seconds: 600
+    fixed-delay-ms: 5000

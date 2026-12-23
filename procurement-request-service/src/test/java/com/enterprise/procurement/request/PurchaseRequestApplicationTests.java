@@ -9,7 +9,9 @@ import org.springframework.boot.test.context.SpringBootTest;
     "spring.datasource.password=",
     "spring.flyway.enabled=false",
     "spring.cloud.nacos.discovery.enabled=false",
-    "spring.cloud.discovery.enabled=false"
+    "spring.cloud.discovery.enabled=false",
+    "outbox.sender.enabled=false",
+    "messaging.supplement-required.listener-auto-startup=false"
 })
 class PurchaseRequestApplicationTests {
     @Test

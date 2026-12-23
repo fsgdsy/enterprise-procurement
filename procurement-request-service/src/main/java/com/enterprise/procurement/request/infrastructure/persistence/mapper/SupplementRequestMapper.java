@@ -18,6 +18,12 @@ public interface SupplementRequestMapper extends BaseMapper<SupplementRequestDO>
         """)
     List<SupplementRequestDO> findByPurchaseRequestId(@Param("purchaseRequestId") Long purchaseRequestId);
 
+    @Select("""
+        SELECT * FROM supplement_request
+        WHERE source_event_id = #{sourceEventId}
+        """)
+    SupplementRequestDO findBySourceEventId(@Param("sourceEventId") String sourceEventId);
+
     @Update("""
         UPDATE supplement_request SET status = 'COMPLETED', completed_at = #{now}, updated_at = #{now}
         WHERE id = #{id} AND status = 'PENDING'

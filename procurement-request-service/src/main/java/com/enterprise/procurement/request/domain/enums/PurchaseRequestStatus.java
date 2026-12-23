@@ -10,4 +10,14 @@ public enum PurchaseRequestStatus {
     public boolean submittable() {
         return editable();
     }
+
+    /** 审批已通过或已在待补充状态时，允许采购服务继续提出补充要求。 */
+    public boolean acceptsSupplement() {
+        return this == APPROVED || this == SUPPLEMENT_REQUIRED;
+    }
+
+    /** 只有待补充状态的申请允许申请人确认补充要求。 */
+    public boolean canConfirmSupplement() {
+        return this == SUPPLEMENT_REQUIRED;
+    }
 }

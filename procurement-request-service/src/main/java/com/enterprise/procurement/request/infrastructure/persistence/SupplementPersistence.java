@@ -30,6 +30,27 @@ public class SupplementPersistence {
         return row == null ? Optional.empty() : Optional.of(toDomain(row));
     }
 
+    @Transactional(readOnly = true)
+    public Optional<SupplementRequest> findBySourceEventId(String sourceEventId) {
+        SupplementRequestDO row = supplements.findBySourceEventId(sourceEventId);
+        return row == null ? Optional.empty() : Optional.of(toDomain(row));
+    }
+
+    @Transactional
+    public void insert(SupplementRequest supplement, LocalDateTime now) {
+        SupplementRequestDO row = new SupplementRequestDO();
+        row.setPurchaseRequestId(supplement.purchaseRequestId());
+        row.setProcurementTaskId(supplement.procurementTaskId());
+        row.setSourceEventId(supplement.sourceEventId());
+        row.setReason(supplement.reason());
+        row.setMissingItems(supplement.missingItems());
+        row.setStatus(supplement.status().name());
+        row.setCompletedAt(supplement.completedAt());
+        row.setCreatedAt(now);
+        row.setUpdatedAt(now);
+        supplements.insert(row);
+    }
+
     @Transactional
     public void complete(Long id, LocalDateTime now) {
         if (supplements.completePending(id, now) != 1) {

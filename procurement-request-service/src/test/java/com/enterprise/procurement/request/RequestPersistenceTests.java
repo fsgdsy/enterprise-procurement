@@ -21,7 +21,9 @@ import static org.junit.jupiter.api.Assertions.*;
     "spring.datasource.url=jdbc:h2:mem:requestPersistence;MODE=MySQL;DB_CLOSE_DELAY=-1",
     "spring.datasource.username=sa", "spring.datasource.password=",
     "spring.flyway.enabled=false", "spring.cloud.nacos.discovery.enabled=false",
-    "spring.cloud.discovery.enabled=false"
+    "spring.cloud.discovery.enabled=false",
+    "outbox.sender.enabled=false",
+    "messaging.supplement-required.listener-auto-startup=false"
 })
 @Sql("/request-test-schema.sql")
 class RequestPersistenceTests {

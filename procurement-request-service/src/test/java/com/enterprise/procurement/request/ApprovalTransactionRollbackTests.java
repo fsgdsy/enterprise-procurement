@@ -4,8 +4,10 @@ import com.enterprise.procurement.request.application.identity.CurrentUser;
 import com.enterprise.procurement.request.application.identity.UserDirectory;
 import com.enterprise.procurement.request.application.service.ApprovalApplicationService;
 import com.enterprise.procurement.request.application.service.PurchaseRequestApplicationService;
+import com.enterprise.procurement.request.domain.model.OutboxMessage;
 import com.enterprise.procurement.request.domain.model.PurchaseRequestItem;
 import com.enterprise.procurement.request.infrastructure.persistence.ApprovalPersistence;
+import com.enterprise.procurement.request.infrastructure.persistence.OutboxPersistence;
 import com.enterprise.procurement.request.infrastructure.persistence.RequestPersistence;
 import com.enterprise.procurement.request.infrastructure.persistence.RequestWriteConflictException;
 import java.math.BigDecimal;
@@ -30,7 +32,9 @@ import static org.mockito.Mockito.doThrow;
     "spring.datasource.url=jdbc:h2:mem:approvalRollback;MODE=MySQL;DB_CLOSE_DELAY=-1",
     "spring.datasource.username=sa", "spring.datasource.password=",
     "spring.flyway.enabled=false", "spring.cloud.nacos.discovery.enabled=false",
-    "spring.cloud.discovery.enabled=false"
+    "spring.cloud.discovery.enabled=false",
+    "outbox.sender.enabled=false",
+    "messaging.supplement-required.listener-auto-startup=false"
 })
 @Sql("/request-test-schema.sql")
 class ApprovalTransactionRollbackTests {
@@ -40,6 +44,7 @@ class ApprovalTransactionRollbackTests {
     @Autowired JdbcTemplate jdbc;
     @MockitoSpyBean ApprovalPersistence approvalPersistence;
     @MockitoSpyBean RequestPersistence requestPersistence;
+    @MockitoSpyBean OutboxPersistence outboxPersistence;
 
     private CurrentUser employee;
     private CurrentUser manager;
@@ -48,6 +53,7 @@ class ApprovalTransactionRollbackTests {
 
     @BeforeEach
     void setUp() {
+        jdbc.update("DELETE FROM local_message");
         jdbc.update("DELETE FROM approval_record");
         jdbc.update("DELETE FROM approval_task");
         jdbc.update("DELETE FROM approval_process_instance");
@@ -123,6 +129,32 @@ class ApprovalTransactionRollbackTests {
         assertNull(jdbc.queryForObject(
             "SELECT ended_at FROM approval_process_instance WHERE id = ?", LocalDateTime.class, processId));
         assertUnchangedPendingRequest(requestId);
+    }
+
+    @Test
+    void finalApprovalRollsBackAllWritesWhenInsertingOutboxMessageFails() {
+        Long requestId = createSubmittedRequest();
+        long processId = processId(requestId);
+        long task1 = taskId(processId, 1);
+        long task2 = taskId(processId, 2);
+        long task3 = taskId(processId, 3);
+        approvalService.approve(task1, "同意", manager);
+        approvalService.approve(task2, "同意", deptHead);
+        doThrow(new RuntimeException("模拟写入本地消息失败"))
+            .when(outboxPersistence).insert(any(OutboxMessage.class));
+
+        assertThrows(RuntimeException.class,
+            () -> approvalService.approve(task3, "最终同意", companyHead));
+
+        assertEquals("ACTIVE", taskStatus(task3));
+        assertNull(jdbc.queryForObject(
+            "SELECT completed_at FROM approval_task WHERE id = ?", LocalDateTime.class, task3));
+        assertEquals(2, jdbc.queryForObject("SELECT COUNT(*) FROM approval_record", Integer.class));
+        assertEquals("IN_PROGRESS", processStatus(processId));
+        assertNull(jdbc.queryForObject(
+            "SELECT ended_at FROM approval_process_instance WHERE id = ?", LocalDateTime.class, processId));
+        assertUnchangedPendingRequest(requestId);
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM local_message", Integer.class));
     }
 
     @Test

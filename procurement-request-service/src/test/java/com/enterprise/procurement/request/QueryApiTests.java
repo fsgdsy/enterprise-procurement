@@ -32,7 +32,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     "spring.datasource.username=sa", "spring.datasource.password=",
     "spring.flyway.enabled=false", "spring.cloud.nacos.discovery.enabled=false",
     "spring.cloud.discovery.enabled=false",
-    "security.jwt.secret=test-secret-key-at-least-32-bytes-long!!"
+    "security.jwt.secret=test-secret-key-at-least-32-bytes-long!!",
+    "outbox.sender.enabled=false",
+    "messaging.supplement-required.listener-auto-startup=false"
 })
 @Sql("/request-test-schema.sql")
 class QueryApiTests {
@@ -45,6 +47,7 @@ class QueryApiTests {
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).addFilters(authenticationFilter).build();
+        jdbc.update("DELETE FROM local_message");
         jdbc.update("DELETE FROM approval_record");
         jdbc.update("DELETE FROM approval_task");
         jdbc.update("DELETE FROM approval_process_instance");

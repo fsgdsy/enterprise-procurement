@@ -29,6 +29,16 @@ class PurchaseRequestDomainTests {
     }
 
     @Test
+    void statusCapabilitiesForSupplement() {
+        for (var status : PurchaseRequestStatus.values()) {
+            boolean accepts = status == PurchaseRequestStatus.APPROVED
+                || status == PurchaseRequestStatus.SUPPLEMENT_REQUIRED;
+            assertEquals(accepts, status.acceptsSupplement());
+            assertEquals(status == PurchaseRequestStatus.SUPPLEMENT_REQUIRED, status.canConfirmSupplement());
+        }
+    }
+
+    @Test
     void resubmitRequiresAllSupplementRequestsCompleted() {
         var lines = List.of(new PurchaseRequestItem("物品", null, BigDecimal.ONE, "台"));
         var request = new PurchaseRequest("原因", lines, PurchaseRequestStatus.SUPPLEMENT_REQUIRED);

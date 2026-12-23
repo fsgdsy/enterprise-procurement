@@ -26,11 +26,14 @@ public class ApprovalApplicationService {
 
     private final ApprovalPersistence approvalPersistence;
     private final RequestPersistence requestPersistence;
+    private final OutboxApplicationService outboxApplicationService;
 
     public ApprovalApplicationService(ApprovalPersistence approvalPersistence,
-                                      RequestPersistence requestPersistence) {
+                                      RequestPersistence requestPersistence,
+                                      OutboxApplicationService outboxApplicationService) {
         this.approvalPersistence = approvalPersistence;
         this.requestPersistence = requestPersistence;
+        this.outboxApplicationService = outboxApplicationService;
     }
 
     @Transactional(readOnly = true)
@@ -102,6 +105,10 @@ public class ApprovalApplicationService {
                 : PurchaseRequestStatus.REJECTED;
             requestPersistence.changeStatus(process.purchaseRequestId(),
                 PurchaseRequestStatus.PENDING_APPROVAL, requestStatus, header.getVersion());
+            if (updated.status() == ApprovalProcessStatus.APPROVED) {
+                outboxApplicationService.appendApproved(
+                    process.purchaseRequestId(), process.roundNo(), now);
+            }
         }
         return new ApprovalDecision(task.id(), process.purchaseRequestId(), taskStatus, requestStatus);
     }
