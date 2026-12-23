@@ -1,7 +1,9 @@
 package com.enterprise.procurement.request.interfaces.advice;
 
 import com.enterprise.procurement.request.application.identity.UnauthenticatedException;
-import com.enterprise.procurement.request.application.service.RequestNotOwnedException;
+import com.enterprise.procurement.request.application.service.ApprovalTaskNotFoundException;
+import com.enterprise.procurement.request.application.service.ForbiddenException;
+import com.enterprise.procurement.request.application.service.SupplementRequestNotFoundException;
 import com.enterprise.procurement.request.interfaces.response.ApiResponse;
 import com.enterprise.procurement.request.infrastructure.persistence.RequestNotFoundException;
 import com.enterprise.procurement.request.infrastructure.persistence.RequestWriteConflictException;
@@ -27,8 +29,8 @@ public class GlobalExceptionHandler {
             .body(ApiResponse.error("UNAUTHENTICATED", exception.getMessage()));
     }
 
-    @ExceptionHandler(RequestNotOwnedException.class)
-    public ResponseEntity<ApiResponse<Void>> forbidden(RequestNotOwnedException exception) {
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ApiResponse<Void>> forbidden(ForbiddenException exception) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
             .body(ApiResponse.error("FORBIDDEN", exception.getMessage()));
     }
@@ -37,6 +39,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> notFound(RequestNotFoundException exception) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
             .body(ApiResponse.error("REQUEST_NOT_FOUND", exception.getMessage()));
+    }
+
+    @ExceptionHandler(ApprovalTaskNotFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> taskNotFound(ApprovalTaskNotFoundException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(ApiResponse.error("TASK_NOT_FOUND", exception.getMessage()));
+    }
+
+    @ExceptionHandler(SupplementRequestNotFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> supplementNotFound(SupplementRequestNotFoundException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(ApiResponse.error("SUPPLEMENT_NOT_FOUND", exception.getMessage()));
     }
 
     @ExceptionHandler({RequestWriteConflictException.class, IllegalStateException.class})

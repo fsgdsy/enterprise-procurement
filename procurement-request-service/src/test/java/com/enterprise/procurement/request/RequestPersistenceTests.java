@@ -54,11 +54,11 @@ class RequestPersistenceTests {
         assertEquals("DRAFT", mapper.selectById(id).getStatus());
         persistence.replace(id, "更新原因", List.of(item("键盘"), item("鼠标")));
         assertEquals(2, jdbc.queryForObject("SELECT COUNT(*) FROM purchase_request_item WHERE purchase_request_id = ?", Integer.class, id));
-        persistence.submit(id);
+        persistence.submit(id, List.of());
         assertEquals(PurchaseRequestStatus.PENDING_APPROVAL.name(), mapper.selectById(id).getStatus());
         assertEquals(2, mapper.selectById(id).getVersion());
         assertNotNull(mapper.selectById(id).getSubmittedAt());
-        assertThrows(IllegalStateException.class, () -> persistence.submit(id));
+        assertThrows(IllegalStateException.class, () -> persistence.submit(id, List.of()));
     }
 
     @Test

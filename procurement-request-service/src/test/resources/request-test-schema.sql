@@ -39,12 +39,12 @@ CREATE TABLE IF NOT EXISTS approval_record (
 CREATE TABLE IF NOT EXISTS supplement_request (
  id BIGINT PRIMARY KEY, purchase_request_id BIGINT NOT NULL REFERENCES purchase_request(id),
  procurement_task_id BIGINT NOT NULL, source_event_id VARCHAR(64) NOT NULL UNIQUE,
- reason VARCHAR(500) NOT NULL, missing_items JSON NOT NULL, status VARCHAR(32) NOT NULL,
+ reason VARCHAR(500) NOT NULL, missing_items TEXT NOT NULL, status VARCHAR(32) NOT NULL,
  completed_at TIMESTAMP, created_at TIMESTAMP NOT NULL, updated_at TIMESTAMP NOT NULL
 );
 CREATE TABLE IF NOT EXISTS local_message (
  id BIGINT PRIMARY KEY, event_id VARCHAR(64) NOT NULL UNIQUE, event_type VARCHAR(64) NOT NULL,
- payload JSON NOT NULL, send_status VARCHAR(32) NOT NULL, retry_count INT NOT NULL DEFAULT 0,
+ payload TEXT NOT NULL, send_status VARCHAR(32) NOT NULL, retry_count INT NOT NULL DEFAULT 0,
  next_retry_at TIMESTAMP, sent_at TIMESTAMP,
  created_at TIMESTAMP NOT NULL, updated_at TIMESTAMP NOT NULL
 );

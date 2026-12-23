@@ -1,6 +1,7 @@
 package com.enterprise.procurement.request.domain.model;
 
 import com.enterprise.procurement.request.domain.enums.PurchaseRequestStatus;
+import com.enterprise.procurement.request.domain.enums.SupplementRequestStatus;
 import java.util.List;
 
 public record PurchaseRequest(String reason, List<PurchaseRequestItem> items, PurchaseRequestStatus status) {
@@ -29,10 +30,20 @@ public record PurchaseRequest(String reason, List<PurchaseRequestItem> items, Pu
     }
 
     public PurchaseRequest submit() {
+        return submit(List.of());
+    }
+
+    public PurchaseRequest submit(List<SupplementRequest> supplements) {
         if (!status.submittable()) {
             throw new IllegalStateException("当前状态不允许提交");
         }
-        // 构造时已保证原因和明细有效，提交只检查状态及当前内容的完整性。
+        if (supplements == null || supplements.stream().anyMatch(supplement -> supplement == null)) {
+            throw new IllegalArgumentException("补充要求集合不合法");
+        }
+        if (supplements.stream().anyMatch(supplement -> supplement.status() != SupplementRequestStatus.COMPLETED)) {
+            throw new IllegalStateException("存在未完成的补充要求，不能重新提交");
+        }
+        // 构造时已保证原因和明细有效，提交只检查状态及补充要求是否全部完成。
         return new PurchaseRequest(reason, items, PurchaseRequestStatus.PENDING_APPROVAL);
     }
 }

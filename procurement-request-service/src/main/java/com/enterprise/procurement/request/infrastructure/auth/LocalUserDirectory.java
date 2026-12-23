@@ -25,8 +25,14 @@ public class LocalUserDirectory implements UserDirectory {
             3001L, "研发部", Set.of(Role.EMPLOYEE));
         UserAccount approver = new UserAccount(2002L, "lisi", TEST_PASSWORD_HASH, "李主管",
             3001L, "研发部", Set.of(Role.APPROVER));
-        this.byId = Map.of(employee.userId(), employee, approver.userId(), approver);
-        this.byAccount = Map.of(employee.account(), employee, approver.account(), approver);
+        UserAccount deptHead = new UserAccount(2003L, "wangwu", TEST_PASSWORD_HASH, "王部长",
+            3001L, "研发部", Set.of(Role.APPROVER));
+        UserAccount companyHead = new UserAccount(2004L, "zhaoliu", TEST_PASSWORD_HASH, "赵总",
+            3000L, "公司管理层", Set.of(Role.APPROVER));
+        this.byId = Map.of(employee.userId(), employee, approver.userId(), approver,
+            deptHead.userId(), deptHead, companyHead.userId(), companyHead);
+        this.byAccount = Map.of(employee.account(), employee, approver.account(), approver,
+            deptHead.account(), deptHead, companyHead.account(), companyHead);
     }
 
     @Override

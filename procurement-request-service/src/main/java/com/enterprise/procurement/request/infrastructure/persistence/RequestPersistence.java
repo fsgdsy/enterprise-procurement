@@ -3,6 +3,7 @@ package com.enterprise.procurement.request.infrastructure.persistence;
 import com.enterprise.procurement.request.domain.enums.PurchaseRequestStatus;
 import com.enterprise.procurement.request.domain.model.PurchaseRequest;
 import com.enterprise.procurement.request.domain.model.PurchaseRequestItem;
+import com.enterprise.procurement.request.domain.model.SupplementRequest;
 import com.enterprise.procurement.request.infrastructure.persistence.dataobject.PurchaseRequestDO;
 import com.enterprise.procurement.request.infrastructure.persistence.dataobject.PurchaseRequestItemDO;
 import com.enterprise.procurement.request.infrastructure.persistence.mapper.PurchaseRequestItemMapper;
@@ -35,6 +36,31 @@ public class RequestPersistence {
     @Transactional(readOnly = true)
     public Long findApplicantId(Long id) {
         return requireHeader(id).getApplicantId();
+    }
+
+    @Transactional(readOnly = true)
+    public PurchaseRequestDO findHeader(Long id) {
+        return requireHeader(id);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PurchaseRequestItem> findItems(Long id) {
+        requireHeader(id);
+        return items.selectList(
+                new QueryWrapper<PurchaseRequestItemDO>().eq("purchase_request_id", id))
+            .stream().map(line -> new PurchaseRequestItem(line.getItemName(), line.getSpecification(),
+                line.getQuantity(), line.getUnit())).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public long countByApplicantId(Long applicantId, PurchaseRequestStatus status) {
+        return requests.countByApplicantId(applicantId, status == null ? null : status.name());
+    }
+
+    @Transactional(readOnly = true)
+    public List<PurchaseRequestDO> findPageByApplicantId(Long applicantId, PurchaseRequestStatus status,
+                                                         int offset, int limit) {
+        return requests.findPageByApplicantId(applicantId, status == null ? null : status.name(), limit, offset);
     }
 
     @Transactional
@@ -71,10 +97,18 @@ public class RequestPersistence {
     }
 
     @Transactional
-    public void submit(Long id) {
+    public void submit(Long id, List<SupplementRequest> supplements) {
         PurchaseRequestDO header = requireHeader(id);
-        loadContent(header).submit();
+        loadContent(header).submit(supplements);
         if (requests.submit(id, header.getVersion(), header.getStatus(), now()) != 1) {
+            throw new RequestWriteConflictException();
+        }
+    }
+
+    @Transactional
+    public void changeStatus(Long id, PurchaseRequestStatus expectedStatus,
+                             PurchaseRequestStatus targetStatus, Integer version) {
+        if (requests.updateStatus(id, version, expectedStatus.name(), targetStatus.name(), now()) != 1) {
             throw new RequestWriteConflictException();
         }
     }

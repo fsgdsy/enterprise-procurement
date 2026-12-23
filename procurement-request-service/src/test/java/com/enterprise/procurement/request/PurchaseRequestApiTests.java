@@ -42,6 +42,10 @@ class PurchaseRequestApiTests {
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).addFilters(authenticationFilter).build();
+        jdbc.update("DELETE FROM approval_record");
+        jdbc.update("DELETE FROM approval_task");
+        jdbc.update("DELETE FROM approval_process_instance");
+        jdbc.update("DELETE FROM supplement_request");
         jdbc.update("DELETE FROM purchase_request_item");
         jdbc.update("DELETE FROM purchase_request");
         jdbc.update("DELETE FROM purchase_request_number_counter");
