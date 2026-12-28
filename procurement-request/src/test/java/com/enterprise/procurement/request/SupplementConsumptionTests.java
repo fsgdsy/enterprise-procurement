@@ -287,9 +287,9 @@ class SupplementConsumptionTests {
         LocalDateTime now = LocalDateTime.now(BUSINESS_ZONE);
         jdbc.update("""
             INSERT INTO purchase_request
-              (id, request_no, applicant_id, applicant_name, department_id, department_name,
+              (id, request_no, applicant_id, applicant_name,
                reason, status, submitted_at, created_at, updated_at, version)
-            VALUES (?, ?, 2001, '张三', 3001, '研发部', '测试申请', ?, ?, ?, ?, ?)
+            VALUES (?, ?, 2001, '张三', '测试申请', ?, ?, ?, ?, ?)
             """, id, "PR" + id, status, now, now, now, version);
     }
 

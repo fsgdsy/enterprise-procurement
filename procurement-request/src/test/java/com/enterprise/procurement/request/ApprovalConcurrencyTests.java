@@ -1,7 +1,7 @@
 package com.enterprise.procurement.request;
 
-import com.enterprise.procurement.request.application.identity.CurrentUser;
-import com.enterprise.procurement.request.application.identity.UserDirectory;
+import com.enterprise.procurement.identity.api.CurrentUser;
+import com.enterprise.procurement.identity.api.UserQueryService;
 import com.enterprise.procurement.request.application.service.ApprovalApplicationService;
 import com.enterprise.procurement.request.application.service.ApprovalDecision;
 import com.enterprise.procurement.request.application.service.PurchaseRequestApplicationService;
@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ApprovalConcurrencyTests {
     @Autowired ApprovalApplicationService approvalService;
     @Autowired PurchaseRequestApplicationService requestService;
-    @Autowired UserDirectory userDirectory;
+    @Autowired UserQueryService userQueryService;
     @Autowired JdbcTemplate jdbc;
 
     private CurrentUser employee;
@@ -53,8 +53,8 @@ class ApprovalConcurrencyTests {
         jdbc.update("DELETE FROM purchase_request_item");
         jdbc.update("DELETE FROM purchase_request");
         jdbc.update("DELETE FROM purchase_request_number_counter");
-        employee = userDirectory.findById(2001L).orElseThrow().toCurrentUser();
-        manager = userDirectory.findById(2002L).orElseThrow().toCurrentUser();
+        employee = userQueryService.findById(2001L).orElseThrow();
+        manager = userQueryService.findById(2002L).orElseThrow();
     }
 
     @Test

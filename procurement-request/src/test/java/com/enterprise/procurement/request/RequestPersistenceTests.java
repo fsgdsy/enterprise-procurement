@@ -40,8 +40,6 @@ class RequestPersistenceTests {
         PurchaseRequestDO header = new PurchaseRequestDO();
         header.setApplicantId(1L);
         header.setApplicantName("测试申请人");
-        header.setDepartmentId(2L);
-        header.setDepartmentName("测试部门");
         return header;
     }
 

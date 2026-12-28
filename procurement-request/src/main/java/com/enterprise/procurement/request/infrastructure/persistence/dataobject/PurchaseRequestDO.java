@@ -12,8 +12,6 @@ public class PurchaseRequestDO {
     private String requestNo;
     private Long applicantId;
     private String applicantName;
-    private Long departmentId;
-    private String departmentName;
     private String reason;
     private String status;
     private LocalDateTime submittedAt;
@@ -29,10 +27,6 @@ public class PurchaseRequestDO {
     public void setApplicantId(Long applicantId) { this.applicantId = applicantId; }
     public String getApplicantName() { return applicantName; }
     public void setApplicantName(String applicantName) { this.applicantName = applicantName; }
-    public Long getDepartmentId() { return departmentId; }
-    public void setDepartmentId(Long departmentId) { this.departmentId = departmentId; }
-    public String getDepartmentName() { return departmentName; }
-    public void setDepartmentName(String departmentName) { this.departmentName = departmentName; }
     public String getReason() { return reason; }
     public void setReason(String reason) { this.reason = reason; }
     public String getStatus() { return status; }

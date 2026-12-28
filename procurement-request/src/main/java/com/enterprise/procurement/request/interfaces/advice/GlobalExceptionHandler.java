@@ -1,6 +1,5 @@
 package com.enterprise.procurement.request.interfaces.advice;
 
-import com.enterprise.procurement.request.application.identity.UnauthenticatedException;
 import com.enterprise.procurement.request.application.service.ApprovalTaskNotFoundException;
 import com.enterprise.procurement.request.application.service.ForbiddenException;
 import com.enterprise.procurement.request.application.service.SupplementRequestNotFoundException;
@@ -21,12 +20,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiResponse<Void>> invalidArgument(IllegalArgumentException exception) {
         return ResponseEntity.badRequest().body(ApiResponse.error("INVALID_ARGUMENT", exception.getMessage()));
-    }
-
-    @ExceptionHandler(UnauthenticatedException.class)
-    public ResponseEntity<ApiResponse<Void>> unauthenticated(UnauthenticatedException exception) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-            .body(ApiResponse.error("UNAUTHENTICATED", exception.getMessage()));
     }
 
     @ExceptionHandler(ForbiddenException.class)

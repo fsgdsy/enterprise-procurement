@@ -1,6 +1,5 @@
 package com.enterprise.procurement.request;
 
-import com.enterprise.procurement.request.interfaces.auth.AuthenticationFilter;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
@@ -10,8 +9,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
@@ -39,14 +38,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Sql("/request-test-schema.sql")
 class ApprovalApiTests {
     @Autowired WebApplicationContext context;
-    @Autowired AuthenticationFilter authenticationFilter;
     @Autowired JsonMapper json;
     @Autowired JdbcTemplate jdbc;
     MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.webAppContextSetup(context).addFilters(authenticationFilter).build();
+        mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
         jdbc.update("DELETE FROM request_local_message");
         jdbc.update("DELETE FROM approval_record");
         jdbc.update("DELETE FROM approval_task");
@@ -59,10 +57,10 @@ class ApprovalApiTests {
 
     @Test
     void fullApprovalFlowWithTodoAndDetail() throws Exception {
-        String employee = login("zhangsan");
-        String manager = login("lisi");
-        String deptHead = login("wangwu");
-        String companyHead = login("zhaoliu");
+        MockHttpSession employee = login("zhangsan");
+        MockHttpSession manager = login("lisi");
+        MockHttpSession deptHead = login("wangwu");
+        MockHttpSession companyHead = login("zhaoliu");
         String requestId = createRequest(employee, "研发办公设备采购");
         submit(employee, requestId);
 
@@ -189,10 +187,10 @@ class ApprovalApiTests {
 
     @Test
     void rejectionCancelsRemainingTasksAndResubmitOpensNewRound() throws Exception {
-        String employee = login("zhangsan");
-        String manager = login("lisi");
-        String deptHead = login("wangwu");
-        String companyHead = login("zhaoliu");
+        MockHttpSession employee = login("zhangsan");
+        MockHttpSession manager = login("lisi");
+        MockHttpSession deptHead = login("wangwu");
+        MockHttpSession companyHead = login("zhaoliu");
         String requestId = createRequest(employee, "研发办公设备采购");
         submit(employee, requestId);
         long numericRequestId = Long.parseLong(requestId);
@@ -278,8 +276,8 @@ class ApprovalApiTests {
 
     @Test
     void detailPermissionAndNotFound() throws Exception {
-        String employee = login("zhangsan");
-        String manager = login("lisi");
+        MockHttpSession employee = login("zhangsan");
+        MockHttpSession manager = login("lisi");
         String requestId = createRequest(employee, "草稿申请");
 
         Map<String, Object> draftDetail = detail(employee, requestId, 200);
@@ -303,10 +301,10 @@ class ApprovalApiTests {
 
     @Test
     void supplementConfirmationAndResubmitRequiresAllCompleted() throws Exception {
-        String employee = login("zhangsan");
-        String manager = login("lisi");
-        String deptHead = login("wangwu");
-        String companyHead = login("zhaoliu");
+        MockHttpSession employee = login("zhangsan");
+        MockHttpSession manager = login("lisi");
+        MockHttpSession deptHead = login("wangwu");
+        MockHttpSession companyHead = login("zhaoliu");
         String requestId = createRequest(employee, "研发办公设备采购");
         submit(employee, requestId);
         long numericRequestId = Long.parseLong(requestId);
@@ -376,17 +374,17 @@ class ApprovalApiTests {
             """, id, requestId, 5001L, eventId, "采购信息不完整", missingItems, now, now);
     }
 
-    private String login(String username) throws Exception {
+    private MockHttpSession login(String username) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("username", username, "password", "123456"))
                     .getBytes(StandardCharsets.UTF_8)))
             .andExpect(status().isOk())
             .andReturn();
-        return (String) data(result).get("token");
+        return (MockHttpSession) result.getRequest().getSession(false);
     }
 
-    private String createRequest(String token, String reason) throws Exception {
+    private String createRequest(MockHttpSession token, String reason) throws Exception {
         MvcResult result = mockMvc.perform(authenticated(post("/api/purchase-requests"), token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(content(reason).getBytes(StandardCharsets.UTF_8)))
@@ -405,23 +403,23 @@ class ApprovalApiTests {
                 "unit", "台"))));
     }
 
-    private void submit(String token, String requestId) throws Exception {
+    private void submit(MockHttpSession token, String requestId) throws Exception {
         mockMvc.perform(authenticated(post("/api/purchase-requests/{id}/submit", requestId), token))
             .andExpect(status().isOk());
     }
 
-    private List<Map<String, Object>> todo(String token) throws Exception {
+    private List<Map<String, Object>> todo(MockHttpSession token) throws Exception {
         MvcResult result = mockMvc.perform(authenticated(get("/api/approval-tasks"), token))
             .andExpect(status().isOk())
             .andReturn();
         return (List<Map<String, Object>>) data(result).get("items");
     }
 
-    private String todoTaskId(String token) throws Exception {
+    private String todoTaskId(MockHttpSession token) throws Exception {
         return (String) todo(token).get(0).get("taskId");
     }
 
-    private Map<String, Object> decide(String token, String taskId, String action, String body,
+    private Map<String, Object> decide(MockHttpSession token, String taskId, String action, String body,
                                        int expectedStatus) throws Exception {
         MvcResult result = mockMvc.perform(
                 authenticated(jsonPost("/api/approval-tasks/{taskId}/" + action, taskId), token)
@@ -431,7 +429,7 @@ class ApprovalApiTests {
         return data(result);
     }
 
-    private Map<String, Object> detail(String token, String requestId, int expectedStatus) throws Exception {
+    private Map<String, Object> detail(MockHttpSession token, String requestId, int expectedStatus) throws Exception {
         MvcResult result = mockMvc.perform(
                 authenticated(get("/api/purchase-requests/{id}", requestId), token))
             .andExpect(status().is(expectedStatus))
@@ -439,7 +437,7 @@ class ApprovalApiTests {
         return expectedStatus == 200 ? data(result) : parse(result);
     }
 
-    private Map<String, Object> confirm(String token, String supplementId, int expectedStatus) throws Exception {
+    private Map<String, Object> confirm(MockHttpSession token, String supplementId, int expectedStatus) throws Exception {
         MvcResult result = mockMvc.perform(
                 authenticated(post("/api/supplement-requests/{id}/confirm", supplementId), token))
             .andExpect(status().is(expectedStatus))
@@ -451,8 +449,8 @@ class ApprovalApiTests {
         return post(path, taskId);
     }
 
-    private MockHttpServletRequestBuilder authenticated(MockHttpServletRequestBuilder builder, String token) {
-        return builder.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
+    private MockHttpServletRequestBuilder authenticated(MockHttpServletRequestBuilder builder, MockHttpSession token) {
+        return builder.session(token);
     }
 
     @SuppressWarnings("unchecked")

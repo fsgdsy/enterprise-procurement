@@ -12,6 +12,7 @@
     <packaging>pom</packaging>
     <modules>
         <module>procurement-common</module>
+        <module>procurement-identity</module>
         <module>procurement-request</module>
         <module>procurement-supplier</module>
         <module>procurement-purchase</module>

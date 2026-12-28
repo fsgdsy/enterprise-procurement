@@ -3,8 +3,6 @@ CREATE TABLE purchase_request (
   request_no VARCHAR(32) NOT NULL,
   applicant_id BIGINT NOT NULL,
   applicant_name VARCHAR(64) NOT NULL,
-  department_id BIGINT NOT NULL,
-  department_name VARCHAR(128) NOT NULL,
   reason VARCHAR(500) NULL,
   status VARCHAR(32) NOT NULL,
   submitted_at DATETIME NULL,
@@ -14,7 +12,6 @@ CREATE TABLE purchase_request (
   PRIMARY KEY (id),
   UNIQUE KEY uk_pr_request_no (request_no),
   KEY idx_pr_applicant_created (applicant_id, created_at),
-  KEY idx_pr_department_created (department_id, created_at),
   KEY idx_pr_status_submitted (status, submitted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

@@ -1,6 +1,6 @@
 package com.enterprise.procurement.request.interfaces.controller;
 
-import com.enterprise.procurement.request.application.identity.CurrentUser;
+import com.enterprise.procurement.identity.api.CurrentUser;
 import com.enterprise.procurement.request.application.service.SupplementApplicationService;
 import com.enterprise.procurement.request.domain.enums.SupplementRequestStatus;
 import com.enterprise.procurement.request.interfaces.dto.response.SupplementRequestStatusResult;

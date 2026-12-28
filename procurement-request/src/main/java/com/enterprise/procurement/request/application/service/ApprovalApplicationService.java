@@ -1,7 +1,7 @@
 package com.enterprise.procurement.request.application.service;
 
-import com.enterprise.procurement.request.application.identity.CurrentUser;
-import com.enterprise.procurement.request.application.identity.Role;
+import com.enterprise.procurement.identity.api.CurrentUser;
+import com.enterprise.procurement.identity.api.Role;
 import com.enterprise.procurement.request.domain.enums.ApprovalProcessStatus;
 import com.enterprise.procurement.request.domain.enums.ApprovalResult;
 import com.enterprise.procurement.request.domain.enums.ApprovalTaskStatus;
@@ -121,7 +121,7 @@ public class ApprovalApplicationService {
         return new ApprovalTodo(row.getTaskId(), row.getProcessInstanceId(), row.getPurchaseRequestId(),
             row.getRoundNo(), row.getNodeOrder(), row.getNodeCode(), row.getNodeName(), row.getApproverId(),
             row.getApproverName(), row.getActivatedAt(), row.getRequestNo(), row.getApplicantId(),
-            row.getApplicantName(), row.getDepartmentId(), row.getDepartmentName(), row.getReason(),
+            row.getApplicantName(), row.getReason(),
             PurchaseRequestStatus.valueOf(row.getRequestStatus()), row.getSubmittedAt());
     }
 }

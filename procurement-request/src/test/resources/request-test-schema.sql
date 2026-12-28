@@ -1,7 +1,6 @@
 CREATE TABLE IF NOT EXISTS purchase_request (
  id BIGINT PRIMARY KEY, request_no VARCHAR(32) NOT NULL UNIQUE,
  applicant_id BIGINT NOT NULL, applicant_name VARCHAR(64) NOT NULL,
- department_id BIGINT NOT NULL, department_name VARCHAR(128) NOT NULL,
  reason VARCHAR(500), status VARCHAR(32) NOT NULL, submitted_at TIMESTAMP,
  created_at TIMESTAMP NOT NULL, updated_at TIMESTAMP NOT NULL, version INT NOT NULL DEFAULT 0
 );
@@ -48,3 +47,14 @@ CREATE TABLE IF NOT EXISTS request_local_message (
  next_retry_at TIMESTAMP, sent_at TIMESTAMP,
  created_at TIMESTAMP NOT NULL, updated_at TIMESTAMP NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS identity_user (
+ id BIGINT PRIMARY KEY, account VARCHAR(64) NOT NULL UNIQUE, password VARCHAR(100) NOT NULL,
+ username VARCHAR(64) NOT NULL, role_code VARCHAR(32) NOT NULL,
+ created_at TIMESTAMP NOT NULL, updated_at TIMESTAMP NOT NULL
+);
+MERGE INTO identity_user (id, account, password, username, role_code, created_at, updated_at) KEY(id) VALUES
+ (2001, 'zhangsan', '$2a$10$I1o0lmXm9u/DW0/FoqBuHeKav2yaFL3kxzBleLnGWE30YunXIpPZK', '张三', 'EMPLOYEE', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+ (2002, 'lisi', '$2a$10$I1o0lmXm9u/DW0/FoqBuHeKav2yaFL3kxzBleLnGWE30YunXIpPZK', '李主管', 'APPROVER', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+ (2003, 'wangwu', '$2a$10$I1o0lmXm9u/DW0/FoqBuHeKav2yaFL3kxzBleLnGWE30YunXIpPZK', '王部长', 'APPROVER', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+ (2004, 'zhaoliu', '$2a$10$I1o0lmXm9u/DW0/FoqBuHeKav2yaFL3kxzBleLnGWE30YunXIpPZK', '赵总', 'APPROVER', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);

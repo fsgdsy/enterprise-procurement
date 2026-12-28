@@ -1,7 +1,7 @@
 package com.enterprise.procurement.request;
 
-import com.enterprise.procurement.request.application.identity.CurrentUser;
-import com.enterprise.procurement.request.application.identity.UserDirectory;
+import com.enterprise.procurement.identity.api.CurrentUser;
+import com.enterprise.procurement.identity.api.UserQueryService;
 import com.enterprise.procurement.request.application.service.PurchaseRequestApplicationService;
 import com.enterprise.procurement.request.domain.enums.ApprovalProcessStatus;
 import com.enterprise.procurement.request.domain.enums.ApprovalTaskStatus;
@@ -38,7 +38,7 @@ class ApprovalPersistenceConflictTests {
     @Autowired RequestPersistence requestPersistence;
     @Autowired ApprovalPersistence approvalPersistence;
     @Autowired PurchaseRequestApplicationService requestService;
-    @Autowired UserDirectory userDirectory;
+    @Autowired UserQueryService userQueryService;
     @Autowired JdbcTemplate jdbc;
 
     private CurrentUser employee;
@@ -53,7 +53,7 @@ class ApprovalPersistenceConflictTests {
         jdbc.update("DELETE FROM purchase_request_item");
         jdbc.update("DELETE FROM purchase_request");
         jdbc.update("DELETE FROM purchase_request_number_counter");
-        employee = userDirectory.findById(2001L).orElseThrow().toCurrentUser();
+        employee = userQueryService.findById(2001L).orElseThrow();
     }
 
     @Test

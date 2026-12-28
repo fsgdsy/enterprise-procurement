@@ -1,6 +1,6 @@
 package com.enterprise.procurement.request.interfaces.controller;
 
-import com.enterprise.procurement.request.application.identity.CurrentUser;
+import com.enterprise.procurement.identity.api.CurrentUser;
 import com.enterprise.procurement.request.application.service.ApprovalApplicationService;
 import com.enterprise.procurement.request.application.service.ApprovalDecision;
 import com.enterprise.procurement.request.application.service.ApprovalTodo;
@@ -61,7 +61,7 @@ public class ApprovalTaskController {
         return new ApprovalTodoResult(todo.taskId(), todo.processInstanceId(), todo.purchaseRequestId(),
             todo.roundNo(), todo.nodeOrder(), todo.nodeCode(), todo.nodeName(), todo.approverId(),
             todo.approverName(), todo.activatedAt(), todo.requestNo(), todo.applicantId(),
-            todo.applicantName(), todo.departmentId(), todo.departmentName(), todo.reason(),
+            todo.applicantName(), todo.reason(),
             todo.requestStatus(), todo.submittedAt());
     }
 

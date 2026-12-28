@@ -1,6 +1,5 @@
 package com.enterprise.procurement.request;
 
-import com.enterprise.procurement.request.interfaces.auth.AuthenticationFilter;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -8,8 +7,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
@@ -36,14 +35,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Sql("/request-test-schema.sql")
 class PurchaseRequestApiTests {
     @Autowired WebApplicationContext context;
-    @Autowired AuthenticationFilter authenticationFilter;
     @Autowired JsonMapper json;
     @Autowired JdbcTemplate jdbc;
     MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.webAppContextSetup(context).addFilters(authenticationFilter).build();
+        mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
         jdbc.update("DELETE FROM request_local_message");
         jdbc.update("DELETE FROM approval_record");
         jdbc.update("DELETE FROM approval_task");
@@ -56,7 +54,7 @@ class PurchaseRequestApiTests {
 
     @Test
     void createUpdateSubmitFlow() throws Exception {
-        String token = login("zhangsan", "123456");
+        MockHttpSession token = login("zhangsan", "123456");
         MvcResult createResult = mockMvc.perform(authenticated(post("/api/purchase-requests"), token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(content("研发办公设备采购", "显示器", "5").getBytes(StandardCharsets.UTF_8)))
@@ -73,10 +71,6 @@ class PurchaseRequestApiTests {
             "SELECT applicant_id FROM purchase_request WHERE id = ?", Long.class, requestId));
         assertEquals("张三", jdbc.queryForObject(
             "SELECT applicant_name FROM purchase_request WHERE id = ?", String.class, requestId));
-        assertEquals(3001L, jdbc.queryForObject(
-            "SELECT department_id FROM purchase_request WHERE id = ?", Long.class, requestId));
-        assertEquals("研发部", jdbc.queryForObject(
-            "SELECT department_name FROM purchase_request WHERE id = ?", String.class, requestId));
 
         mockMvc.perform(authenticated(put("/api/purchase-requests/{id}", id), token)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -107,9 +101,9 @@ class PurchaseRequestApiTests {
 
     @Test
     void nonApplicantCannotReplaceOrSubmit() throws Exception {
-        String ownerToken = login("zhangsan", "123456");
+        MockHttpSession ownerToken = login("zhangsan", "123456");
         String id = createRequest(ownerToken, "原原因", "显示器", "5");
-        String otherToken = login("lisi", "123456");
+        MockHttpSession otherToken = login("lisi", "123456");
 
         MvcResult replaceResult = mockMvc.perform(authenticated(put("/api/purchase-requests/{id}", id), otherToken)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -131,7 +125,7 @@ class PurchaseRequestApiTests {
 
     @Test
     void missingRequestReturnsNotFound() throws Exception {
-        String token = login("zhangsan", "123456");
+        MockHttpSession token = login("zhangsan", "123456");
         MvcResult replaceResult = mockMvc.perform(authenticated(put("/api/purchase-requests/{id}", "999999"), token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(content("修改", "键盘", "1").getBytes(StandardCharsets.UTF_8)))
@@ -148,7 +142,7 @@ class PurchaseRequestApiTests {
 
     @Test
     void stateNotAllowedReturnsConflict() throws Exception {
-        String token = login("zhangsan", "123456");
+        MockHttpSession token = login("zhangsan", "123456");
         String id = createRequest(token, "原因", "显示器", "5");
         mockMvc.perform(authenticated(post("/api/purchase-requests/{id}/submit", id), token))
             .andExpect(status().isOk());
@@ -168,7 +162,7 @@ class PurchaseRequestApiTests {
 
     @Test
     void failedWriteRollsBackTransaction() throws Exception {
-        String token = login("zhangsan", "123456");
+        MockHttpSession token = login("zhangsan", "123456");
         mockMvc.perform(authenticated(post("/api/purchase-requests"), token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(content("失败创建", "FAIL", "1").getBytes(StandardCharsets.UTF_8)))
@@ -203,17 +197,17 @@ class PurchaseRequestApiTests {
         assertEquals("UNAUTHENTICATED", parse(result).get("code"));
     }
 
-    private String login(String username, String password) throws Exception {
+    private MockHttpSession login(String username, String password) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("username", username, "password", password))
                     .getBytes(StandardCharsets.UTF_8)))
             .andExpect(status().isOk())
             .andReturn();
-        return (String) data(result).get("token");
+        return (MockHttpSession) result.getRequest().getSession(false);
     }
 
-    private String createRequest(String token, String reason, String itemName, String quantity) throws Exception {
+    private String createRequest(MockHttpSession token, String reason, String itemName, String quantity) throws Exception {
         MvcResult result = mockMvc.perform(authenticated(post("/api/purchase-requests"), token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(content(reason, itemName, quantity).getBytes(StandardCharsets.UTF_8)))
@@ -222,8 +216,8 @@ class PurchaseRequestApiTests {
         return (String) data(result).get("id");
     }
 
-    private MockHttpServletRequestBuilder authenticated(MockHttpServletRequestBuilder builder, String token) {
-        return builder.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
+    private MockHttpServletRequestBuilder authenticated(MockHttpServletRequestBuilder builder, MockHttpSession token) {
+        return builder.session(token);
     }
 
     private String content(String reason, String itemName, String quantity) throws Exception {

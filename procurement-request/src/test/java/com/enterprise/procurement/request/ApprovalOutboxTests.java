@@ -1,7 +1,7 @@
 package com.enterprise.procurement.request;
 
-import com.enterprise.procurement.request.application.identity.CurrentUser;
-import com.enterprise.procurement.request.application.identity.UserDirectory;
+import com.enterprise.procurement.identity.api.CurrentUser;
+import com.enterprise.procurement.identity.api.UserQueryService;
 import com.enterprise.procurement.request.application.service.ApprovalApplicationService;
 import com.enterprise.procurement.request.application.service.PurchaseRequestApplicationService;
 import com.enterprise.procurement.request.domain.model.PurchaseRequestItem;
@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ApprovalOutboxTests {
     @Autowired PurchaseRequestApplicationService requestService;
     @Autowired ApprovalApplicationService approvalService;
-    @Autowired UserDirectory userDirectory;
+    @Autowired UserQueryService userQueryService;
     @Autowired JdbcTemplate jdbc;
     @Autowired JsonMapper json;
 
@@ -51,10 +51,10 @@ class ApprovalOutboxTests {
         jdbc.update("DELETE FROM purchase_request_item");
         jdbc.update("DELETE FROM purchase_request");
         jdbc.update("DELETE FROM purchase_request_number_counter");
-        employee = userDirectory.findById(2001L).orElseThrow().toCurrentUser();
-        manager = userDirectory.findById(2002L).orElseThrow().toCurrentUser();
-        deptHead = userDirectory.findById(2003L).orElseThrow().toCurrentUser();
-        companyHead = userDirectory.findById(2004L).orElseThrow().toCurrentUser();
+        employee = userQueryService.findById(2001L).orElseThrow();
+        manager = userQueryService.findById(2002L).orElseThrow();
+        deptHead = userQueryService.findById(2003L).orElseThrow();
+        companyHead = userQueryService.findById(2004L).orElseThrow();
     }
 
     @Test

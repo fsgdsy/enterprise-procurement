@@ -1,6 +1,6 @@
 package com.enterprise.procurement.request.interfaces.controller;
 
-import com.enterprise.procurement.request.application.identity.CurrentUser;
+import com.enterprise.procurement.identity.api.CurrentUser;
 import com.enterprise.procurement.request.application.service.PagedResult;
 import com.enterprise.procurement.request.application.service.PurchaseRequestApplicationService;
 import com.enterprise.procurement.request.application.service.PurchaseRequestCreated;
@@ -91,7 +91,7 @@ public class PurchaseRequestController {
         List<PurchaseRequestDetailResult.SupplementRequestResult> supplements = detail.supplementRequests().stream()
             .map(this::toSupplementResult).toList();
         return new PurchaseRequestDetailResult(detail.id(), detail.requestNo(), detail.applicantId(),
-            detail.applicantName(), detail.departmentId(), detail.departmentName(), detail.reason(),
+            detail.applicantName(), detail.reason(),
             detail.status(), detail.submittedAt(), items, records, supplements,
             toProgressResult(detail.latestApproval()));
     }

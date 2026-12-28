@@ -43,7 +43,7 @@ public interface ApprovalTaskMapper extends BaseMapper<ApprovalTaskDO> {
         SELECT t.id AS task_id, t.process_instance_id, i.purchase_request_id, i.round_no,
                t.node_order, t.node_code, t.node_name, t.approver_id, t.approver_name,
                t.activated_at, r.request_no, r.applicant_id, r.applicant_name,
-               r.department_id, r.department_name, r.reason, r.status AS request_status, r.submitted_at
+               r.reason, r.status AS request_status, r.submitted_at
         FROM approval_task t
         JOIN approval_process_instance i ON i.id = t.process_instance_id
         JOIN purchase_request r ON r.id = i.purchase_request_id

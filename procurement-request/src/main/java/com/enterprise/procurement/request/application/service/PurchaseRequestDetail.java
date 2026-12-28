@@ -12,8 +12,6 @@ public record PurchaseRequestDetail(
     String requestNo,
     Long applicantId,
     String applicantName,
-    Long departmentId,
-    String departmentName,
     String reason,
     PurchaseRequestStatus status,
     LocalDateTime submittedAt,

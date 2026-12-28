@@ -1,9 +1,8 @@
 package com.enterprise.procurement.request.application.service;
 
-import com.enterprise.procurement.request.application.identity.CurrentUser;
-import com.enterprise.procurement.request.application.identity.Role;
-import com.enterprise.procurement.request.application.identity.UserAccount;
-import com.enterprise.procurement.request.application.identity.UserDirectory;
+import com.enterprise.procurement.identity.api.CurrentUser;
+import com.enterprise.procurement.identity.api.Role;
+import com.enterprise.procurement.identity.api.UserQueryService;
 import com.enterprise.procurement.request.domain.enums.ApprovalResult;
 import com.enterprise.procurement.request.domain.enums.PurchaseRequestStatus;
 import com.enterprise.procurement.request.domain.model.ApprovalChain;
@@ -20,6 +19,7 @@ import com.enterprise.procurement.request.infrastructure.persistence.dataobject.
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,18 +32,18 @@ public class PurchaseRequestApplicationService {
     private final ApprovalPersistence approvalPersistence;
     private final SupplementPersistence supplementPersistence;
     private final ApprovalChain approvalChain;
-    private final UserDirectory userDirectory;
+    private final UserQueryService userQueryService;
 
     public PurchaseRequestApplicationService(RequestPersistence persistence,
                                              ApprovalPersistence approvalPersistence,
                                              SupplementPersistence supplementPersistence,
                                              ApprovalChain approvalChain,
-                                             UserDirectory userDirectory) {
+                                             UserQueryService userQueryService) {
         this.persistence = persistence;
         this.approvalPersistence = approvalPersistence;
         this.supplementPersistence = supplementPersistence;
         this.approvalChain = approvalChain;
-        this.userDirectory = userDirectory;
+        this.userQueryService = userQueryService;
     }
 
     public PurchaseRequestCreated create(String reason, List<PurchaseRequestItem> items, CurrentUser currentUser) {
@@ -51,8 +51,6 @@ public class PurchaseRequestApplicationService {
         PurchaseRequestDO header = new PurchaseRequestDO();
         header.setApplicantId(currentUser.userId());
         header.setApplicantName(currentUser.username());
-        header.setDepartmentId(currentUser.departmentId());
-        header.setDepartmentName(currentUser.departmentName());
         Long id = persistence.create(header, draft);
         return new PurchaseRequestCreated(id, header.getRequestNo(), draft.status());
     }
@@ -102,7 +100,7 @@ public class PurchaseRequestApplicationService {
         List<SupplementRequest> supplements = supplementPersistence.findByRequestId(id);
         ApprovalProcessInstance latestApproval = approvalPersistence.findLatestProcess(id).orElse(null);
         return new PurchaseRequestDetail(header.getId(), header.getRequestNo(), header.getApplicantId(),
-            header.getApplicantName(), header.getDepartmentId(), header.getDepartmentName(), header.getReason(),
+            header.getApplicantName(), header.getReason(),
             PurchaseRequestStatus.valueOf(header.getStatus()), header.getSubmittedAt(), items,
             records, supplements, latestApproval);
     }
@@ -120,9 +118,11 @@ public class PurchaseRequestApplicationService {
 
     private void validateApprovers() {
         for (ApprovalChainNode node : approvalChain.nodes()) {
-            UserAccount account = userDirectory.findById(node.approverId())
-                .orElseThrow(() -> new IllegalArgumentException("审批人未配置或不存在：" + node.approverId()));
-            if (!account.roles().contains(Role.APPROVER)) {
+            Optional<CurrentUser> found = userQueryService.findById(node.approverId());
+            if (found.isEmpty()) {
+                throw new IllegalArgumentException("审批人未配置或不存在：" + node.approverId());
+            }
+            if (!found.get().hasRole(Role.APPROVER)) {
                 throw new IllegalArgumentException("配置的审批人不具备审批角色：" + node.approverId());
             }
         }

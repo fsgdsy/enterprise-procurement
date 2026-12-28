@@ -17,8 +17,6 @@ public record ApprovalTodoResult(
     String requestNo,
     Long applicantId,
     String applicantName,
-    Long departmentId,
-    String departmentName,
     String reason,
     PurchaseRequestStatus requestStatus,
     LocalDateTime submittedAt) {
