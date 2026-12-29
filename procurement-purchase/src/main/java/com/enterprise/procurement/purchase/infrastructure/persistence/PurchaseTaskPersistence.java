@@ -8,6 +8,7 @@ import com.enterprise.procurement.purchase.infrastructure.persistence.mapper.Pur
 import com.enterprise.procurement.purchase.infrastructure.persistence.mapper.PurchaseTaskMapper;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +26,18 @@ public class PurchaseTaskPersistence {
     @Transactional(readOnly = true)
     public boolean existsByPurchaseRequestId(Long purchaseRequestId) {
         return purchaseTaskMapper.findByPurchaseRequestId(purchaseRequestId) != null;
+    }
+
+    /** 判断指定 ID 的采购任务是否存在。 */
+    @Transactional(readOnly = true)
+    public boolean existsById(Long purchaseTaskId) {
+        return purchaseTaskMapper.selectById(purchaseTaskId) != null;
+    }
+
+    /** 查询指定采购任务的全部任务项 ID。 */
+    @Transactional(readOnly = true)
+    public List<Long> findItemIds(Long purchaseTaskId) {
+        return purchaseTaskItemMapper.findIdsByPurchaseTaskId(purchaseTaskId);
     }
 
     /** 在同一事务中插入采购任务主表和全部任务项，返回生成的采购任务 ID。 */

@@ -41,14 +41,14 @@ CREATE TABLE quotation (
 CREATE TABLE quotation_item (
   id BIGINT NOT NULL,
   quotation_id BIGINT NOT NULL,
-  purchase_request_item_id BIGINT NOT NULL,
+  purchase_task_item_id BIGINT NOT NULL,
   quoted_quantity DECIMAL(18,3) NOT NULL,
   unit_price DECIMAL(18,2) NOT NULL,
   delivery_terms VARCHAR(255) NULL,
   created_at DATETIME NOT NULL,
   PRIMARY KEY (id),
-  UNIQUE KEY uk_qi_quotation_item (quotation_id, purchase_request_item_id),
-  KEY idx_qi_purchase_request_item_id (purchase_request_item_id),
+  UNIQUE KEY uk_qi_quotation_item (quotation_id, purchase_task_item_id),
+  KEY idx_qi_purchase_task_item_id (purchase_task_item_id),
   CONSTRAINT ck_qi_quoted_quantity CHECK (quoted_quantity > 0),
   CONSTRAINT ck_qi_unit_price CHECK (unit_price > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
