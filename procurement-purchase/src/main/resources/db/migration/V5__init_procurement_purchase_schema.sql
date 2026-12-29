@@ -1,4 +1,4 @@
-CREATE TABLE procurement_task (
+CREATE TABLE purchase_task (
   id BIGINT NOT NULL,
   purchase_request_id BIGINT NOT NULL,
   approval_round INT NOT NULL,
@@ -13,15 +13,28 @@ CREATE TABLE procurement_task (
   CONSTRAINT ck_pt_status CHECK (status IN ('PENDING_PROCESSING', 'SUPPLEMENT_REQUIRED', 'COMPLETED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE purchase_task_item (
+  id BIGINT NOT NULL,
+  purchase_task_id BIGINT NOT NULL,
+  item_name VARCHAR(128) NOT NULL,
+  specification VARCHAR(255) NULL,
+  quantity DECIMAL(18,3) NOT NULL,
+  unit VARCHAR(32) NOT NULL,
+  created_at DATETIME NOT NULL,
+  PRIMARY KEY (id),
+  KEY idx_pti_task_id (purchase_task_id),
+  CONSTRAINT ck_pti_quantity CHECK (quantity > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE quotation (
   id BIGINT NOT NULL,
-  procurement_task_id BIGINT NOT NULL,
+  purchase_task_id BIGINT NOT NULL,
   supplier_id BIGINT NOT NULL,
   quoted_at DATETIME NOT NULL,
   valid_until DATETIME NULL COMMENT '第一版不校验有效期规则',
   created_at DATETIME NOT NULL,
   PRIMARY KEY (id),
-  KEY idx_q_task_id (procurement_task_id),
+  KEY idx_q_task_id (purchase_task_id),
   KEY idx_q_supplier_id (supplier_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -42,7 +55,7 @@ CREATE TABLE quotation_item (
 
 CREATE TABLE purchase_order (
   id BIGINT NOT NULL,
-  procurement_task_id BIGINT NOT NULL,
+  purchase_task_id BIGINT NOT NULL,
   supplier_id BIGINT NOT NULL,
   order_no VARCHAR(64) NOT NULL,
   status VARCHAR(32) NOT NULL COMMENT 'PENDING_DELIVERY、DELIVERING、DELIVERY_COMPLETED',
@@ -52,7 +65,7 @@ CREATE TABLE purchase_order (
   version INT NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE KEY uk_po_order_no (order_no),
-  UNIQUE KEY uk_po_task_supplier (procurement_task_id, supplier_id),
+  UNIQUE KEY uk_po_task_supplier (purchase_task_id, supplier_id),
   KEY idx_po_status (status),
   CONSTRAINT ck_po_status CHECK (status IN ('PENDING_DELIVERY', 'DELIVERING', 'DELIVERY_COMPLETED')),
   CONSTRAINT ck_po_delivery_completed CHECK (

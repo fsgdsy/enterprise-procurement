@@ -35,6 +35,14 @@ messaging:
     dead-letter-queue: ${MESSAGING_SUPPLEMENT_DEAD_LETTER_QUEUE:procurement.request.supplement-required.dlq}
     dead-letter-routing-key: ${MESSAGING_SUPPLEMENT_DEAD_LETTER_ROUTING_KEY:purchase.supplement.required.dlq}
     listener-auto-startup: ${MESSAGING_SUPPLEMENT_LISTENER_ENABLED:true}
+  purchase:
+    request-approved:
+      queue: ${MESSAGING_PURCHASE_APPROVED_QUEUE:procurement.purchase.request-approved}
+      routing-key: ${MESSAGING_PURCHASE_APPROVED_ROUTING_KEY:purchase.request.approved}
+      dead-letter-exchange: ${MESSAGING_DEAD_LETTER_EXCHANGE:procurement.events.dlx}
+      dead-letter-queue: ${MESSAGING_PURCHASE_APPROVED_DEAD_LETTER_QUEUE:procurement.purchase.request-approved.dlq}
+      dead-letter-routing-key: ${MESSAGING_PURCHASE_APPROVED_DEAD_LETTER_ROUTING_KEY:purchase.request.approved.dlq}
+      listener-auto-startup: ${MESSAGING_PURCHASE_APPROVED_LISTENER_ENABLED:true}
 outbox:
   sender:
     enabled: ${OUTBOX_SENDER_ENABLED:true}

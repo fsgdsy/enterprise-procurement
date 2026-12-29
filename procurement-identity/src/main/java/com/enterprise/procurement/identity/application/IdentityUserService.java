@@ -3,7 +3,7 @@ package com.enterprise.procurement.identity.application;
 import com.enterprise.procurement.identity.api.CurrentUser;
 import com.enterprise.procurement.identity.api.UserQueryService;
 import com.enterprise.procurement.identity.domain.model.UserAccount;
-import com.enterprise.procurement.identity.domain.repository.UserAccountRepository;
+import com.enterprise.procurement.identity.infrastructure.persistence.IdentityUserRepository;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -12,12 +12,12 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class IdentityUserService implements UserQueryService {
-    private final UserAccountRepository userAccountRepository;
+    private final IdentityUserRepository identityUserRepository;
 
     /** 按用户 ID 查询用户身份，用户不存在时返回空。 */
     @Override
     public Optional<CurrentUser> findById(Long userId) {
-        Optional<UserAccount> found = userAccountRepository.findById(userId);
+        Optional<UserAccount> found = identityUserRepository.findById(userId);
         if (found.isEmpty()) {
             return Optional.empty();
         }

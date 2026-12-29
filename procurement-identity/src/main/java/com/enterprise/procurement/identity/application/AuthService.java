@@ -3,7 +3,7 @@ package com.enterprise.procurement.identity.application;
 import com.enterprise.procurement.common.error.BusinessException;
 import com.enterprise.procurement.common.error.ErrorCode;
 import com.enterprise.procurement.identity.domain.model.UserAccount;
-import com.enterprise.procurement.identity.domain.repository.UserAccountRepository;
+import com.enterprise.procurement.identity.infrastructure.persistence.IdentityUserRepository;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 public class AuthService {
     private static final String INVALID_CREDENTIALS_MESSAGE = "用户名或密码错误";
 
-    private final UserAccountRepository userAccountRepository;
+    private final IdentityUserRepository identityUserRepository;
     private final PasswordVerifier passwordVerifier;
 
     /** 校验账号密码，成功返回用户信息，任何校验失败都按登录失败处理。 */
@@ -22,7 +22,7 @@ public class AuthService {
         if (account == null || account.isBlank() || password == null || password.isBlank()) {
             throw new BusinessException(ErrorCode.UNAUTHENTICATED, INVALID_CREDENTIALS_MESSAGE);
         }
-        Optional<UserAccount> found = userAccountRepository.findByAccount(account);
+        Optional<UserAccount> found = identityUserRepository.findByAccount(account);
         if (found.isEmpty()) {
             throw new BusinessException(ErrorCode.UNAUTHENTICATED, INVALID_CREDENTIALS_MESSAGE);
         }
