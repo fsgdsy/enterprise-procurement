@@ -2,7 +2,9 @@ package com.enterprise.procurement.purchase.interfaces.advice;
 
 import com.enterprise.procurement.common.api.ApiResponse;
 import com.enterprise.procurement.purchase.application.service.OrderCreationRejectedException;
+import com.enterprise.procurement.purchase.application.service.PurchaseOrderNotFoundException;
 import com.enterprise.procurement.purchase.application.service.PurchaseTaskNotFoundException;
+import com.enterprise.procurement.purchase.application.service.ReceiptRecordNotFoundException;
 import com.enterprise.procurement.purchase.interfaces.dto.response.OrderCreationFailureResult;
 import com.enterprise.procurement.request.api.SupplementRequirementRejectedException;
 import java.util.List;
@@ -29,6 +31,20 @@ public class PurchaseExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> taskNotFound(PurchaseTaskNotFoundException exception) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
             .body(ApiResponse.error("PROCUREMENT_TASK_NOT_FOUND", exception.getMessage()));
+    }
+
+    /** 采购订单不存在时返回 404。 */
+    @ExceptionHandler(PurchaseOrderNotFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> orderNotFound(PurchaseOrderNotFoundException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(ApiResponse.error("PROCUREMENT_ORDER_NOT_FOUND", exception.getMessage()));
+    }
+
+    /** 收货记录不存在时返回 404。 */
+    @ExceptionHandler(ReceiptRecordNotFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> receiptNotFound(ReceiptRecordNotFoundException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(ApiResponse.error("RECEIPT_RECORD_NOT_FOUND", exception.getMessage()));
     }
 
     /** 创建订单因报价失效被拒绝时返回 409 并携带全部失效选择明细。 */
