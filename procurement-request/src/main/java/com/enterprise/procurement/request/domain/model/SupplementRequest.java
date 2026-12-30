@@ -8,21 +8,18 @@ public record SupplementRequest(
     Long id,
     Long purchaseRequestId,
     Long procurementTaskId,
-    String sourceEventId,
     String reason,
     String missingItems,
     SupplementRequestStatus status,
     LocalDateTime completedAt) {
 
+    /** 校验补充要求字段与状态、完成时间的一致性。 */
     public SupplementRequest {
         if (purchaseRequestId == null) {
             throw new IllegalArgumentException("申请 ID 不能为空");
         }
         if (procurementTaskId == null || procurementTaskId <= 0) {
             throw new IllegalArgumentException("采购任务 ID 不合法");
-        }
-        if (sourceEventId == null || sourceEventId.isBlank() || sourceEventId.length() > 64) {
-            throw new IllegalArgumentException("来源事件 ID 不能为空且不能超过64个字符");
         }
         if (reason == null || reason.isBlank() || reason.length() > 500) {
             throw new IllegalArgumentException("补充原因不能为空且不能超过500个字符");
@@ -41,13 +38,14 @@ public record SupplementRequest(
         }
     }
 
-    public static SupplementRequest pending(
-        Long purchaseRequestId, Long procurementTaskId, String sourceEventId,
-        String reason, String missingItems) {
-        return new SupplementRequest(null, purchaseRequestId, procurementTaskId, sourceEventId,
-            reason, missingItems, SupplementRequestStatus.PENDING, null);
+    /** 创建待补充状态的补充要求领域对象。 */
+    public static SupplementRequest pending(Long purchaseRequestId, Long procurementTaskId,
+                                            String reason, String missingItems) {
+        return new SupplementRequest(null, purchaseRequestId, procurementTaskId, reason, missingItems,
+            SupplementRequestStatus.PENDING, null);
     }
 
+    /** 返回补充完成后的补充要求，已完成时禁止重复确认。 */
     public SupplementRequest complete(LocalDateTime now) {
         if (status == SupplementRequestStatus.COMPLETED) {
             throw new IllegalStateException("补充要求已完成");
@@ -55,7 +53,7 @@ public record SupplementRequest(
         if (now == null) {
             throw new IllegalArgumentException("完成时间不能为空");
         }
-        return new SupplementRequest(id, purchaseRequestId, procurementTaskId, sourceEventId,
-            reason, missingItems, SupplementRequestStatus.COMPLETED, now);
+        return new SupplementRequest(id, purchaseRequestId, procurementTaskId, reason, missingItems,
+            SupplementRequestStatus.COMPLETED, now);
     }
 }

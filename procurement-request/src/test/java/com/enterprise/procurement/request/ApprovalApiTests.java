@@ -368,10 +368,10 @@ class ApprovalApiTests {
     private void insertSupplement(long id, long requestId, String eventId, String missingItems, LocalDateTime now) {
         jdbc.update("""
             INSERT INTO supplement_request
-              (id, purchase_request_id, procurement_task_id, source_event_id, reason, missing_items, status,
+              (id, purchase_request_id, procurement_task_id, reason, missing_items, status,
                completed_at, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, 'PENDING', NULL, ?, ?)
-            """, id, requestId, 5001L, eventId, "采购信息不完整", missingItems, now, now);
+            VALUES (?, ?, ?, ?, ?, 'PENDING', NULL, ?, ?)
+            """, id, requestId, 5001L, "采购信息不完整", missingItems, now, now);
     }
 
     private MockHttpSession login(String username) throws Exception {

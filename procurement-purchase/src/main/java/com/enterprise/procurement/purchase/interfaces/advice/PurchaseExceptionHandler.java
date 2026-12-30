@@ -4,6 +4,7 @@ import com.enterprise.procurement.common.api.ApiResponse;
 import com.enterprise.procurement.purchase.application.service.OrderCreationRejectedException;
 import com.enterprise.procurement.purchase.application.service.PurchaseTaskNotFoundException;
 import com.enterprise.procurement.purchase.interfaces.dto.response.OrderCreationFailureResult;
+import com.enterprise.procurement.request.api.SupplementRequirementRejectedException;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
@@ -44,6 +45,13 @@ public class PurchaseExceptionHandler {
         OrderCreationFailureResult result = new OrderCreationFailureResult(exception.taskId(), invalidSelections);
         return ResponseEntity.status(HttpStatus.CONFLICT)
             .body(new ApiResponse<>("STATE_CONFLICT", exception.getMessage(), result));
+    }
+
+    /** 需求模块拒绝补充要求时返回 409，并提示刷新后重试。 */
+    @ExceptionHandler(SupplementRequirementRejectedException.class)
+    public ResponseEntity<ApiResponse<Void>> supplementRejected(SupplementRequirementRejectedException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(ApiResponse.error("STATE_CONFLICT", exception.getMessage()));
     }
 
     /** 数据库唯一约束冲突时返回 409，提示刷新后重试。 */

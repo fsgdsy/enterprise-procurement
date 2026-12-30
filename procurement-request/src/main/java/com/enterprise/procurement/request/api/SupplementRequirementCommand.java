@@ -1,20 +1,17 @@
-package com.enterprise.procurement.request.application.service;
+package com.enterprise.procurement.request.api;
 
 import java.util.List;
 import java.util.Objects;
 
-/** 接收到采购服务补充要求事件后进入应用层的命令。 */
-public record SupplementRequiredCommand(
-    String eventId,
+/** 采购模块向需求模块同步提交补充要求的内部命令。 */
+public record SupplementRequirementCommand(
     Long purchaseRequestId,
     Long procurementTaskId,
     String reason,
     List<MissingItem> missingItems) {
 
-    public SupplementRequiredCommand {
-        if (eventId == null || eventId.isBlank() || eventId.length() > 64) {
-            throw new IllegalArgumentException("事件 ID 不能为空且不能超过64个字符");
-        }
+    /** 校验补充要求字段并复制缺失信息列表。 */
+    public SupplementRequirementCommand {
         if (purchaseRequestId == null || purchaseRequestId <= 0) {
             throw new IllegalArgumentException("申请 ID 不合法");
         }
@@ -31,7 +28,10 @@ public record SupplementRequiredCommand(
         missingItems = List.copyOf(missingItems);
     }
 
+    /** 单条缺失信息，包含字段名和补充说明。 */
     public record MissingItem(String field, String description) {
+
+        /** 校验字段名和补充说明非空且长度合法。 */
         public MissingItem {
             if (field == null || field.isBlank() || field.length() > 64) {
                 throw new IllegalArgumentException("补充字段不能为空且不能超过64个字符");

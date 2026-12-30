@@ -42,7 +42,7 @@ class PurchaseRequestDomainTests {
     void resubmitRequiresAllSupplementRequestsCompleted() {
         var lines = List.of(new PurchaseRequestItem("物品", null, BigDecimal.ONE, "台"));
         var request = new PurchaseRequest("原因", lines, PurchaseRequestStatus.SUPPLEMENT_REQUIRED);
-        SupplementRequest pending = SupplementRequest.pending(1L, 9001L, "evt-1", "缺少规格", "[]");
+        SupplementRequest pending = SupplementRequest.pending(1L, 9001L, "缺少规格", "[]");
         SupplementRequest completed = pending.complete(LocalDateTime.of(2026, 12, 22, 10, 0));
 
         assertThrows(IllegalStateException.class, () -> request.submit(List.of(completed, pending)));

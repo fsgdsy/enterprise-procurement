@@ -28,13 +28,6 @@ security:
 messaging:
   exchange: ${MESSAGING_EXCHANGE:procurement.events}
   approved-routing-key: ${MESSAGING_APPROVED_ROUTING_KEY:purchase.request.approved}
-  supplement-required:
-    queue: ${MESSAGING_SUPPLEMENT_QUEUE:procurement.request.supplement-required}
-    routing-key: ${MESSAGING_SUPPLEMENT_ROUTING_KEY:purchase.supplement.required}
-    dead-letter-exchange: ${MESSAGING_DEAD_LETTER_EXCHANGE:procurement.events.dlx}
-    dead-letter-queue: ${MESSAGING_SUPPLEMENT_DEAD_LETTER_QUEUE:procurement.request.supplement-required.dlq}
-    dead-letter-routing-key: ${MESSAGING_SUPPLEMENT_DEAD_LETTER_ROUTING_KEY:purchase.supplement.required.dlq}
-    listener-auto-startup: ${MESSAGING_SUPPLEMENT_LISTENER_ENABLED:true}
   purchase:
     request-approved:
       queue: ${MESSAGING_PURCHASE_APPROVED_QUEUE:procurement.purchase.request-approved}

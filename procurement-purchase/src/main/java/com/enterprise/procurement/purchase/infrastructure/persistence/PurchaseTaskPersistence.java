@@ -8,6 +8,8 @@ import com.enterprise.procurement.purchase.infrastructure.persistence.dataobject
 import com.enterprise.procurement.purchase.infrastructure.persistence.dataobject.PurchaseTaskItemDO;
 import com.enterprise.procurement.purchase.infrastructure.persistence.mapper.PurchaseTaskItemMapper;
 import com.enterprise.procurement.purchase.infrastructure.persistence.mapper.PurchaseTaskMapper;
+import com.enterprise.procurement.purchase.infrastructure.persistence.mapper.QuotationItemMapper;
+import com.enterprise.procurement.purchase.infrastructure.persistence.mapper.QuotationMapper;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -25,6 +27,8 @@ public class PurchaseTaskPersistence {
 
     private final PurchaseTaskMapper purchaseTaskMapper;
     private final PurchaseTaskItemMapper purchaseTaskItemMapper;
+    private final QuotationMapper quotationMapper;
+    private final QuotationItemMapper quotationItemMapper;
 
     /** 判断该申请是否已经存在采购任务。 */
     @Transactional(readOnly = true)
@@ -36,6 +40,20 @@ public class PurchaseTaskPersistence {
     @Transactional(readOnly = true)
     public boolean existsById(Long purchaseTaskId) {
         return purchaseTaskMapper.selectById(purchaseTaskId) != null;
+    }
+
+    /** 按采购任务 ID 查询任务状态和关联申请，任务不存在时返回空。 */
+    @Transactional(readOnly = true)
+    public Optional<TaskState> findStateById(Long purchaseTaskId) {
+        PurchaseTaskDO row = purchaseTaskMapper.selectById(purchaseTaskId);
+        return row == null ? Optional.empty() : Optional.of(toTaskState(row));
+    }
+
+    /** 按采购申请 ID 查询任务状态和审批轮次，任务不存在时返回空。 */
+    @Transactional(readOnly = true)
+    public Optional<TaskState> findStateByPurchaseRequestId(Long purchaseRequestId) {
+        PurchaseTaskDO row = purchaseTaskMapper.findByPurchaseRequestId(purchaseRequestId);
+        return row == null ? Optional.empty() : Optional.of(toTaskState(row));
     }
 
     /** 查询指定采购任务的全部任务项 ID。 */
@@ -69,6 +87,28 @@ public class PurchaseTaskPersistence {
         return purchaseTaskMapper.markCompleted(purchaseTaskId, LocalDateTime.now(BUSINESS_ZONE)) == 1;
     }
 
+    /** 仅当任务尚无订单时将其标记为等待补充，已等待补充时可重复提交。 */
+    @Transactional
+    public boolean markSupplementRequired(Long purchaseTaskId) {
+        return purchaseTaskMapper.markSupplementRequired(purchaseTaskId, LocalDateTime.now(BUSINESS_ZONE)) == 1;
+    }
+
+    /** 在本地事务中按新轮次刷新任务状态、删除旧报价和任务项并重建任务项。 */
+    @Transactional
+    public boolean refresh(Long purchaseTaskId, int expectedApprovalRound, int newApprovalRound,
+                           List<PurchaseTaskItem> items) {
+        LocalDateTime now = LocalDateTime.now(BUSINESS_ZONE);
+        if (purchaseTaskMapper.refreshForSupplement(purchaseTaskId, expectedApprovalRound,
+            newApprovalRound, now) != 1) {
+            return false;
+        }
+        quotationItemMapper.deleteByPurchaseTaskId(purchaseTaskId);
+        quotationMapper.deleteByPurchaseTaskId(purchaseTaskId);
+        purchaseTaskItemMapper.deleteByPurchaseTaskId(purchaseTaskId);
+        insertItems(purchaseTaskId, items, now);
+        return true;
+    }
+
     /** 在同一事务中插入采购任务主表和全部任务项，返回生成的采购任务 ID。 */
     @Transactional
     public Long create(PurchaseTask task) {
@@ -81,9 +121,15 @@ public class PurchaseTaskPersistence {
         taskRow.setUpdatedAt(now);
         taskRow.setVersion(0);
         purchaseTaskMapper.insert(taskRow);
-        for (PurchaseTaskItem item : task.items()) {
+        insertItems(taskRow.getId(), task.items(), now);
+        return taskRow.getId();
+    }
+
+    /** 批量插入指定采购任务的任务项。 */
+    private void insertItems(Long purchaseTaskId, List<PurchaseTaskItem> items, LocalDateTime now) {
+        for (PurchaseTaskItem item : items) {
             PurchaseTaskItemDO itemRow = new PurchaseTaskItemDO();
-            itemRow.setPurchaseTaskId(taskRow.getId());
+            itemRow.setPurchaseTaskId(purchaseTaskId);
             itemRow.setItemName(item.itemName());
             itemRow.setSpecification(item.specification());
             itemRow.setQuantity(item.quantity());
@@ -91,11 +137,20 @@ public class PurchaseTaskPersistence {
             itemRow.setCreatedAt(now);
             purchaseTaskItemMapper.insert(itemRow);
         }
-        return taskRow.getId();
+    }
+
+    /** 把任务主表记录转换成任务状态视图。 */
+    private static TaskState toTaskState(PurchaseTaskDO row) {
+        return new TaskState(row.getId(), row.getPurchaseRequestId(), row.getApprovalRound(),
+            PurchaseTaskStatus.valueOf(row.getStatus()));
     }
 
     /** 任务状态及任务项的只读视图。 */
     public record TaskDetail(Long taskId, PurchaseTaskStatus status, List<TaskItemDetail> items) {
+    }
+
+    /** 任务主表状态视图，包含来源申请和当前审批轮次。 */
+    public record TaskState(Long taskId, Long purchaseRequestId, int approvalRound, PurchaseTaskStatus status) {
     }
 
     /** 任务项只读视图，包含数据库标识和需求字段。 */

@@ -11,7 +11,6 @@ public class SupplementRequestDO {
     private Long id;
     private Long purchaseRequestId;
     private Long procurementTaskId;
-    private String sourceEventId;
     private String reason;
     private String missingItems;
     private String status;
@@ -25,8 +24,6 @@ public class SupplementRequestDO {
     public void setPurchaseRequestId(Long purchaseRequestId) { this.purchaseRequestId = purchaseRequestId; }
     public Long getProcurementTaskId() { return procurementTaskId; }
     public void setProcurementTaskId(Long procurementTaskId) { this.procurementTaskId = procurementTaskId; }
-    public String getSourceEventId() { return sourceEventId; }
-    public void setSourceEventId(String sourceEventId) { this.sourceEventId = sourceEventId; }
     public String getReason() { return reason; }
     public void setReason(String reason) { this.reason = reason; }
     public String getMissingItems() { return missingItems; }

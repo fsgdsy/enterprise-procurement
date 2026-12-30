@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS approval_record (
 );
 CREATE TABLE IF NOT EXISTS supplement_request (
  id BIGINT PRIMARY KEY, purchase_request_id BIGINT NOT NULL REFERENCES purchase_request(id),
- procurement_task_id BIGINT NOT NULL, source_event_id VARCHAR(64) NOT NULL UNIQUE,
+ procurement_task_id BIGINT NOT NULL,
  reason VARCHAR(500) NOT NULL, missing_items TEXT NOT NULL, status VARCHAR(32) NOT NULL,
  completed_at TIMESTAMP, created_at TIMESTAMP NOT NULL, updated_at TIMESTAMP NOT NULL
 );
