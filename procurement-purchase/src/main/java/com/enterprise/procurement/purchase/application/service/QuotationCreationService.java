@@ -32,7 +32,7 @@ public class QuotationCreationService {
         }
         Long purchaseTaskId = quotation.purchaseTaskId();
         if (!purchaseTaskPersistence.existsById(purchaseTaskId)) {
-            throw new QuotationTaskNotFoundException();
+            throw new PurchaseTaskNotFoundException();
         }
         Set<Long> taskItemIds = Set.copyOf(purchaseTaskPersistence.findItemIds(purchaseTaskId));
         Set<Long> quotedTaskItemIds = new HashSet<>();

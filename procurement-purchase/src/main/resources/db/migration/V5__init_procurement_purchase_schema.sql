@@ -56,8 +56,13 @@ CREATE TABLE quotation_item (
 CREATE TABLE purchase_order (
   id BIGINT NOT NULL,
   purchase_task_id BIGINT NOT NULL,
+  purchase_task_item_id BIGINT NOT NULL,
+  quotation_item_id BIGINT NOT NULL,
   supplier_id BIGINT NOT NULL,
+  supplier_name VARCHAR(128) NOT NULL,
   order_no VARCHAR(64) NOT NULL,
+  ordered_quantity DECIMAL(18,3) NOT NULL,
+  unit_price DECIMAL(18,2) NOT NULL,
   status VARCHAR(32) NOT NULL COMMENT 'PENDING_DELIVERY、DELIVERING、DELIVERY_COMPLETED',
   delivery_completed_at DATETIME NULL,
   created_at DATETIME NOT NULL,
@@ -65,8 +70,13 @@ CREATE TABLE purchase_order (
   version INT NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE KEY uk_po_order_no (order_no),
-  UNIQUE KEY uk_po_task_supplier (purchase_task_id, supplier_id),
+  UNIQUE KEY uk_po_purchase_task_item_id (purchase_task_item_id),
+  KEY idx_po_purchase_task_id (purchase_task_id),
+  KEY idx_po_quotation_item_id (quotation_item_id),
+  KEY idx_po_supplier_id (supplier_id),
   KEY idx_po_status (status),
+  CONSTRAINT ck_po_ordered_quantity CHECK (ordered_quantity > 0),
+  CONSTRAINT ck_po_unit_price CHECK (unit_price > 0),
   CONSTRAINT ck_po_status CHECK (status IN ('PENDING_DELIVERY', 'DELIVERING', 'DELIVERY_COMPLETED')),
   CONSTRAINT ck_po_delivery_completed CHECK (
     (status = 'DELIVERY_COMPLETED' AND delivery_completed_at IS NOT NULL)
@@ -74,54 +84,38 @@ CREATE TABLE purchase_order (
   )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE purchase_order_item (
-  id BIGINT NOT NULL,
-  purchase_order_id BIGINT NOT NULL,
-  purchase_request_item_id BIGINT NOT NULL,
-  quotation_item_id BIGINT NOT NULL,
-  ordered_quantity DECIMAL(18,3) NOT NULL,
-  unit_price DECIMAL(18,2) NOT NULL,
-  created_at DATETIME NOT NULL,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_poi_purchase_request_item_id (purchase_request_item_id),
-  KEY idx_poi_purchase_order_id (purchase_order_id),
-  KEY idx_poi_quotation_item_id (quotation_item_id),
-  CONSTRAINT ck_poi_ordered_quantity CHECK (ordered_quantity > 0),
-  CONSTRAINT ck_poi_unit_price CHECK (unit_price > 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
 CREATE TABLE receipt_record (
   id BIGINT NOT NULL,
   purchase_order_id BIGINT NOT NULL,
-  purchase_order_item_id BIGINT NOT NULL,
   received_quantity DECIMAL(18,3) NOT NULL,
   received_at DATETIME NOT NULL,
   received_by BIGINT NOT NULL,
+  is_last TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否该订单最后一次收货',
   acceptance_status VARCHAR(32) NOT NULL COMMENT 'PENDING_ACCEPTANCE、ACCEPTED',
   created_at DATETIME NOT NULL,
   updated_at DATETIME NOT NULL,
   PRIMARY KEY (id),
   KEY idx_rr_purchase_order_id (purchase_order_id),
-  KEY idx_rr_purchase_order_item_id (purchase_order_item_id),
   KEY idx_rr_acceptance_status (acceptance_status),
   CONSTRAINT ck_rr_received_quantity CHECK (received_quantity > 0),
+  CONSTRAINT ck_rr_is_last CHECK (is_last IN (0, 1)),
   CONSTRAINT ck_rr_acceptance_status CHECK (acceptance_status IN ('PENDING_ACCEPTANCE', 'ACCEPTED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE acceptance_record (
   id BIGINT NOT NULL,
   receipt_record_id BIGINT NOT NULL,
-  qualified_quantity DECIMAL(18,3) NOT NULL,
+  inspected_quantity DECIMAL(18,3) NOT NULL,
   unqualified_quantity DECIMAL(18,3) NOT NULL,
-  result VARCHAR(32) NOT NULL COMMENT 'QUALIFIED、PARTIALLY_QUALIFIED、UNQUALIFIED',
   reason VARCHAR(500) NULL,
   accepted_at DATETIME NOT NULL,
   accepted_by BIGINT NOT NULL,
   created_at DATETIME NOT NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uk_ar_receipt_record_id (receipt_record_id),
-  CONSTRAINT ck_ar_quantities CHECK (qualified_quantity >= 0 AND unqualified_quantity >= 0),
-  CONSTRAINT ck_ar_result CHECK (result IN ('QUALIFIED', 'PARTIALLY_QUALIFIED', 'UNQUALIFIED'))
+  CONSTRAINT ck_ar_quantities CHECK (
+    inspected_quantity > 0 AND unqualified_quantity >= 0 AND unqualified_quantity <= inspected_quantity
+  )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE purchase_local_message (
